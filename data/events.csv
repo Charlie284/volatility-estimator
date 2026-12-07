@@ -1,0 +1,5 @@
+date,name,category,source_url,notes
+2022-06-15,FOMC raises federal funds target range by 75 bp,FOMC,https://www.federalreserve.gov/newsevents/pressreleases/monetary20220615a.htm,Dated Federal Reserve press release; daily closes cannot isolate the 14:00 ET announcement.
+2024-06-12,May 2024 CPI release,CPI,https://www.bls.gov/news.release/archives/cpi_06122024.htm,Dated BLS CPI archive; release occurs at 08:30 ET, while daily closes cannot isolate the immediate reaction.
+2024-09-18,FOMC lowers federal funds target range by 50 bp,FOMC,https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm,Dated Federal Reserve press release; daily closes cannot isolate the 14:00 ET announcement.
+2024-12-11,November 2024 CPI release,CPI,https://www.bls.gov/news.release/archives/cpi_12112024.htm,Dated BLS CPI archive; release occurs at 08:30 ET, while daily closes cannot isolate the immediate reaction.
