@@ -15,6 +15,7 @@ from .data import (
     parse_fred_csv,
 )
 from .binance import fetch_binance_daily_close
+from .demo import make_demo
 from .events import compare_events, write_event_csv
 from .metrics import compute_volatility, write_volatility_csv
 from .report import write_markdown_report
@@ -63,6 +64,15 @@ def cmd_fetch_binance(args: argparse.Namespace) -> int:
 def cmd_report(args: argparse.Namespace) -> int:
     series = load_input(args.input, args.series)
     events = load_events(args.events) if args.events else []
+    return write_report(series, events, args)
+
+
+def cmd_demo(args: argparse.Namespace) -> int:
+    series, events = make_demo()
+    return write_report(series, events, args)
+
+
+def write_report(series, events, args: argparse.Namespace) -> int:
     rows = compute_volatility(series, decay=args.decay, annualization=args.annualization)
     comparisons, skipped = compare_events(series, events, window=args.window, annualization=args.annualization) if events else ([], [])
     outdir = Path(args.outdir)
@@ -119,6 +129,10 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--annualization", type=int, default=252)
     report.add_argument("--outdir", default="reports/latest")
     report.set_defaults(func=cmd_report)
+
+    demo = sub.add_parser("demo", help="generate a report using built-in synthetic data (offline)")
+    demo.add_argument("--outdir", default="reports/synthetic-demo")
+    demo.set_defaults(func=cmd_demo, decay=0.94, window=10, annualization=252)
     return parser
 
 

@@ -12,6 +12,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from volvest.data import DataValidationError, load_cached_series, load_events, load_user_csv
+from volvest.demo import make_demo
 from volvest.events import compare_events
 from volvest.metrics import compute_volatility
 
@@ -21,7 +22,7 @@ st.caption("Local research dashboard. Historical close-to-close diagnostics only
 
 with st.sidebar:
     st.header("Data")
-    source_mode = st.radio("Source", ["Cached series", "Upload CSV"], help="Upload schema: date,close. Cached mode works offline after a successful fetch.")
+    source_mode = st.radio("Source", ["Synthetic demo", "Cached series", "Upload CSV"], help="The demo runs offline. Upload schema: date,close. Cached mode uses an existing download.")
     decay = st.slider("EWMA decay λ", min_value=0.80, max_value=0.99, value=0.94, step=0.01)
     metric = st.selectbox(
         "Metric",
@@ -38,7 +39,10 @@ with st.sidebar:
 
 series = None
 error = None
-if source_mode == "Cached series":
+demo_events = []
+if source_mode == "Synthetic demo":
+    series, demo_events = make_demo()
+elif source_mode == "Cached series":
     cache_dir = ROOT / "data" / "cache"
     cached = sorted(path.stem for path in cache_dir.glob("*.csv")) if cache_dir.exists() else []
     if not cached:
@@ -71,8 +75,11 @@ default_annualization = 365 if "Binance" in series.source else 252
 annualization = st.sidebar.number_input("Annualization days", min_value=1, max_value=366, value=default_annualization, help="Use 365 for always-open crypto markets or 252 for conventional equity trading days.")
 rows = compute_volatility(series, decay=decay, annualization=annualization)
 events_path = ROOT / "data" / "events.csv"
-events = load_events(events_path) if events_path.exists() else []
+events = demo_events if series.synthetic else (load_events(events_path) if events_path.exists() else [])
 comparisons, skipped = compare_events(series, events, window=event_window, annualization=annualization)
+
+if series.synthetic:
+    st.warning("Synthetic demo: prices and event are invented. This is not historical market data.")
 
 left, middle, right = st.columns(3)
 left.metric("Observations", len(series.bars))

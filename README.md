@@ -10,9 +10,22 @@ A local-only Python research app for same-asset historical volatility of close-t
 
 This is historical research software only. It has no trading, brokerage, live-order, credential, cloud, or paid-API functionality and does not provide investment advice.
 
+## Try it from a fresh clone
+
+From the checkout, use Python 3.11 or later:
+
+```bash
+python3 -m volvest demo
+python3 -m unittest discover -s tests -v
+```
+
+The CLI demo uses only the Python standard library. It needs neither a market-data download nor a network connection. It writes `reports/synthetic-demo/REPORT.md` and CSVs for 180 invented weekdays plus an invented volatility-shift event. Nothing in that report describes an actual asset or event.
+
+For the dashboard, install the dependencies under [Install](#install), then run `streamlit run dashboard/app.py`. **Synthetic demo** opens by default and needs no credentials, network request, or cache after installation. **Cached series** and **Upload CSV** let you switch to real data.
+
 ## Verified data source and terms
 
-The included real-data example is **BTCUSDT spot daily closes**, downloaded from Binance's documented public market-data archive:
+The optional real-data walkthrough uses **BTCUSDT spot daily closes**, downloaded from Binance's documented public market-data archive:
 
 - Dataset index: <https://data.binance.vision/>
 - Public-data documentation: <https://github.com/binance/binance-public-data>
@@ -114,7 +127,7 @@ python -m volvest report --input data/cache/SP500.csv --series SP500 --annualiza
 streamlit run dashboard/app.py
 ```
 
-Open the local URL printed by Streamlit, normally `http://localhost:8501`. [`.streamlit/config.toml`](.streamlit/config.toml) uses Streamlit viewer mode so the local dashboard does not show developer deploy controls. The dashboard works offline with `data/cache/BTCUSDT.csv` present. You can also upload a CSV with this exact schema:
+Open the local URL printed by Streamlit, normally `http://localhost:8501`. [`.streamlit/config.toml`](.streamlit/config.toml) uses Streamlit viewer mode so the local dashboard does not show developer deploy controls. The built-in synthetic demo works offline without a cache. For real prices, select **Cached series** after fetching. You can also upload a CSV with this exact schema:
 
 ```csv
 date,close
@@ -172,7 +185,11 @@ These are measured outputs from the generated report, not external benchmarks.
 
 ## Offline behavior and synthetic labels
 
-- Offline report/dashboard operation works after one successful cache download.
+- The built-in report and dashboard demo work offline from a fresh checkout. Real-data analysis works offline after a cache download or CSV import.
 - If no cache exists, the fetch/smoke path reports the network failure instead of fabricating data.
-- In-memory unit-test price series are explicitly marked `synthetic=True`. Reports label data as either `real historical data` or `SYNTHETIC FIXTURE` based on that flag. The shipped example report uses real historical data.
+- In-memory unit-test price series are explicitly marked `synthetic=True`. Reports label data as either `real historical data` or `SYNTHETIC FIXTURE` based on that flag. The optional real-data example uses BTCUSDT, while the default demo uses invented prices and a fictional event.
 - No secrets, API keys, paid APIs, remote compute, deployment, publication, or trading integration are used.
+
+## License
+
+The code and built-in synthetic fixture are available under the [MIT License](LICENSE). External market data is not included or licensed by this repository; consult each provider’s terms.
